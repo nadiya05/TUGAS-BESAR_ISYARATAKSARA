@@ -1,0 +1,10 @@
+name: bisindo_classifier
+description: Pipeline fitur (126 fitur) + klasifikasi huruf BISINDO A-Z untuk ISYARATAKSARA.
+version: 1.0.0
+environment:
+  sdk: ">=3.0.0 <4.0.0"
+flutter:
+  assets:
+    - assets/kamus_indonesia.json
+dev_dependencies:
+  test: ^1.24.0
