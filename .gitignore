@@ -42,3 +42,9 @@ build/
 
 # Generated model-training outputs and temporary archives
 BACKEND/ISYARATAKSARA/2_model_mobile/output/
+
+# Dokumen internal (prompt, revisi, spec, draft laporan AI)
+revisi.md
+spec_isyarataksara.md
+LAPORAN_TUGAS_BESAR_ISYARATAKSARA.md
+LAPORAN_VISI_KOMPUTER_PIPELINE_EVALUASI_ISYARATAKSARA.md
