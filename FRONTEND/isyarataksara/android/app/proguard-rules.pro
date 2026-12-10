@@ -4,3 +4,8 @@
 -keep class com.google.mediapipe.proto.** { *; }
 -keepclassmembers class * extends com.google.protobuf.GeneratedMessageLite { *; }
 -keep class com.google.common.flogger.** { *; }
+
+# These optional profiler/template proto types are referenced by MediaPipe but
+# are not packaged in this Android artifact.
+-dontwarn com.google.mediapipe.proto.CalculatorProfileProto$CalculatorProfile
+-dontwarn com.google.mediapipe.proto.GraphTemplateProto$CalculatorGraphTemplate
