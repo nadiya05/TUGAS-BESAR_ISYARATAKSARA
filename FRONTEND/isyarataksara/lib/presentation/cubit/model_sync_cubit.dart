@@ -44,8 +44,9 @@ class ModelSyncCubit extends Cubit<ModelSyncState> {
     TimeoutException() => 'Server model terlalu lama merespons. Coba lagi.',
     HttpException() =>
       'Server model mengembalikan respons yang gagal. Coba lagi nanti.',
-    FormatException() => 'Format respons model atau metadata tidak valid.',
+    FormatException() =>
+      'Metadata/model tidak cocok: ${(error as FormatException).message}',
     UnsupportedError() => 'Deteksi kamera hanya tersedia pada Android.',
-    _ => 'Model gagal disiapkan. Periksa alamat server dan coba lagi.',
+    _ => error.toString().replaceFirst('Bad state: ', ''),
   };
 }

@@ -57,7 +57,17 @@ class _CameraDetectionPageState extends State<CameraDetectionPage>
     try {
       if (modelCubit.state.status != ModelSyncStatus.ready &&
           modelCubit.state.status != ModelSyncStatus.loading) {
-        unawaited(modelCubit.sync());
+        await modelCubit.sync();
+      } else if (modelCubit.state.status == ModelSyncStatus.loading) {
+        // Wait for the in-flight download/initialization to finish before the
+        // camera starts emitting frames. Frames sent before the ONNX session
+        // is ready are intentionally ignored by the detector.
+        await modelCubit.sync();
+      }
+      if (modelCubit.state.status != ModelSyncStatus.ready) {
+        throw StateError(
+          modelCubit.state.message ?? 'Model deteksi belum siap. Coba lagi.',
+        );
       }
       final cameras = await availableCameras().timeout(
         const Duration(seconds: 12),

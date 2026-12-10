@@ -221,20 +221,34 @@ class MainActivity : FlutterActivity() {
         val u = args["u"] as ByteArray
         val v = args["v"] as ByteArray
         val yStride = (args["yRowStride"] as Number).toInt()
-        val uvStride = (args["uvRowStride"] as Number).toInt()
-        val uvPixelStride = (args["uvPixelStride"] as Number).toInt()
+        val uStride = (args["uRowStride"] as Number).toInt()
+        val uPixelStride = (args["uPixelStride"] as Number).toInt()
+        val vStride = (args["vRowStride"] as Number).toInt()
+        val vPixelStride = (args["vPixelStride"] as Number).toInt()
+        require(width > 0 && height > 0 && width % 2 == 0 && height % 2 == 0) {
+            "Ukuran frame YUV tidak valid: ${width}x${height}."
+        }
+        require(yStride >= width && uStride > 0 && vStride > 0 &&
+            uPixelStride > 0 && vPixelStride > 0) {
+            "Stride plane YUV tidak valid."
+        }
         val nv21 = ByteArray(width * height + width * height / 2)
         var output = 0
         for (row in 0 until height) {
             val start = row * yStride
+            require(start + width <= y.size) { "Plane luminansi frame tidak lengkap." }
             System.arraycopy(y, start, nv21, output, width)
             output += width
         }
         for (row in 0 until height / 2) {
             for (column in 0 until width / 2) {
-                val index = row * uvStride + column * uvPixelStride
-                nv21[output++] = v[index]
-                nv21[output++] = u[index]
+                val uIndex = row * uStride + column * uPixelStride
+                val vIndex = row * vStride + column * vPixelStride
+                require(uIndex < u.size && vIndex < v.size) {
+                    "Plane chrominansi frame tidak lengkap."
+                }
+                nv21[output++] = v[vIndex]
+                nv21[output++] = u[uIndex]
             }
         }
         val jpeg = ByteArrayOutputStream()

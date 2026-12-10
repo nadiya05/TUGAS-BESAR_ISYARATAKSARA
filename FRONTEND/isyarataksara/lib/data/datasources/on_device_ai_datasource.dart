@@ -176,8 +176,10 @@ class OnDeviceAiDataSource {
         'u': image.planes[1].bytes,
         'v': image.planes[2].bytes,
         'yRowStride': image.planes[0].bytesPerRow,
-        'uvRowStride': image.planes[1].bytesPerRow,
-        'uvPixelStride': image.planes[1].bytesPerPixel!,
+        'uRowStride': image.planes[1].bytesPerRow,
+        'uPixelStride': image.planes[1].bytesPerPixel!,
+        'vRowStride': image.planes[2].bytesPerRow,
+        'vPixelStride': image.planes[2].bytesPerPixel!,
         'rotation': sensorOrientation,
         'mirror': false,
       });
