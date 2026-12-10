@@ -42,7 +42,7 @@ jobs:
       - name: Set up Flutter
         uses: subosito/flutter-action@v2
         with:
-          flutter-version-file: FRONTEND/isyarataksara/pubspec.yaml
+          flutter-version: "3.50.2"
           channel: stable
           cache: true
 
@@ -114,7 +114,7 @@ jobs:
       - name: Set up Flutter
         uses: subosito/flutter-action@v2
         with:
-          flutter-version-file: FRONTEND/isyarataksara/pubspec.yaml
+          flutter-version: "3.50.2"
           channel: stable
           cache: true
 
