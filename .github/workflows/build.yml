@@ -79,11 +79,17 @@ jobs:
         run: flutter test
 
       - name: Build Android APK
+        env:
+          API_BASE_URL: ${{ vars.API_BASE_URL }}
         run: |
           if [ "$HAS_RELEASE_SIGNING" != "true" ]; then
             echo "Android signing secrets are not fully configured; building an unsigned APK."
           fi
-          flutter build apk --release
+          if [ -n "$API_BASE_URL" ]; then
+            flutter build apk --release "--dart-define=API_BASE_URL=$API_BASE_URL"
+          else
+            flutter build apk --release
+          fi
 
       - name: Upload signed Android APK
         if: ${{ env.HAS_RELEASE_SIGNING == 'true' }}
@@ -128,7 +134,14 @@ jobs:
         run: flutter test
 
       - name: Build Windows release
-        run: flutter build windows --release
+        env:
+          API_BASE_URL: ${{ vars.API_BASE_URL }}
+        run: |
+          if ($env:API_BASE_URL) {
+            flutter build windows --release "--dart-define=API_BASE_URL=$env:API_BASE_URL"
+          } else {
+            flutter build windows --release
+          }
 
       - name: Compress Windows application
         shell: pwsh
