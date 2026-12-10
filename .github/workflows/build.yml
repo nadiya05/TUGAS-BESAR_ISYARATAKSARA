@@ -44,6 +44,7 @@ jobs:
           cache: true
 
       - name: Decode Android keystore
+        if: ${{ secrets.ANDROID_KEYSTORE_BASE64 != '' }}
         shell: bash
         env:
           ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
@@ -51,6 +52,7 @@ jobs:
           echo "$ANDROID_KEYSTORE_BASE64" | base64 --decode > android/isyarataksara-upload.jks
 
       - name: Create key.properties
+        if: ${{ secrets.ANDROID_KEYSTORE_BASE64 != '' && secrets.ANDROID_KEYSTORE_PASSWORD != '' && secrets.ANDROID_KEY_PASSWORD != '' && secrets.ANDROID_KEY_ALIAS != '' }}
         shell: bash
         env:
           KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
@@ -73,13 +75,27 @@ jobs:
       - name: Run Flutter tests
         run: flutter test
 
-      - name: Build signed Android APK
-        run: flutter build apk --release
+      - name: Build Android APK
+        env:
+          HAS_RELEASE_SIGNING: ${{ secrets.ANDROID_KEYSTORE_BASE64 != '' && secrets.ANDROID_KEYSTORE_PASSWORD != '' && secrets.ANDROID_KEY_PASSWORD != '' && secrets.ANDROID_KEY_ALIAS != '' }}
+        run: |
+          if [ "$HAS_RELEASE_SIGNING" != "true" ]; then
+            echo "Android signing secrets are not fully configured; building an unsigned APK."
+          fi
+          flutter build apk --release
 
-      - name: Upload Android APK
+      - name: Upload signed Android APK
+        if: ${{ secrets.ANDROID_KEYSTORE_BASE64 != '' && secrets.ANDROID_KEYSTORE_PASSWORD != '' && secrets.ANDROID_KEY_PASSWORD != '' && secrets.ANDROID_KEY_ALIAS != '' }}
         uses: actions/upload-artifact@v4
         with:
-          name: android-apk-release
+          name: android-apk-release-signed
+          path: FRONTEND/isyarataksara/build/app/outputs/flutter-apk/app-release.apk
+
+      - name: Upload unsigned Android APK
+        if: ${{ secrets.ANDROID_KEYSTORE_BASE64 == '' || secrets.ANDROID_KEYSTORE_PASSWORD == '' || secrets.ANDROID_KEY_PASSWORD == '' || secrets.ANDROID_KEY_ALIAS == '' }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: android-apk-release-unsigned
           path: FRONTEND/isyarataksara/build/app/outputs/flutter-apk/app-release.apk
 
   windows-build:
