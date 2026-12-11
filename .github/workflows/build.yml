@@ -4,6 +4,8 @@ on:
   push:
     branches:
       - main
+    tags:
+      - "v*"
     paths:
       - "FRONTEND/isyarataksara/**"
       - ".github/workflows/build.yml"
@@ -16,6 +18,9 @@ on:
       - ".github/workflows/build.yml"
 
   workflow_dispatch:
+
+permissions:
+  contents: write
 
 jobs:
   android-build:
@@ -131,3 +136,35 @@ jobs:
         with:
           name: android-apk-release-unsigned
           path: FRONTEND/isyarataksara/build/app/outputs/flutter-apk/app-release.apk
+
+  github-release:
+    name: Publish GitHub Release
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: android-build
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Download Android APK artifact
+        uses: actions/download-artifact@v4
+        with:
+          pattern: android-apk-release-*
+          merge-multiple: true
+          path: release-assets
+
+      - name: Prepare release asset
+        shell: bash
+        run: cp release-assets/app-release.apk "release-assets/IsyaratAksara-${GITHUB_REF_NAME}.apk"
+
+      - name: Create or update GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG_NAME: ${{ github.ref_name }}
+        shell: bash
+        run: |
+          if gh release view "$TAG_NAME" >/dev/null 2>&1; then
+            gh release upload "$TAG_NAME" "release-assets/IsyaratAksara-${TAG_NAME}.apk" --clobber
+          else
+            gh release create "$TAG_NAME" "release-assets/IsyaratAksara-${TAG_NAME}.apk" \
+              --title "IsyaratAksara $TAG_NAME" \
+              --generate-notes
+          fi
